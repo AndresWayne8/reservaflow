@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReservaFlow | Sistema de Reservas</title>
+
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #111418;
+      --panel-2: #0f1317;
+      --text: #f8fafc;
+      --muted: #9ca3af;
+      --line: rgba(255,255,255,0.06);
+      --gold: #b08d57;
+      --green: #22c55e;
+      --yellow: #facc15;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --shadow: 0 18px 40px rgba(0,0,0,0.35);
+      --radius: 18px;
+      --sidebar: 250px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(176,141,87,0.06), transparent 24%),
+        linear-gradient(180deg, #07090c 0%, #0b0d10 45%, #111418 100%);
+      color: var(--text);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar) 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: rgba(8,10,13,0.95);
+      border-right: 1px solid var(--line);
+      padding: 26px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, rgba(176,141,87,0.22), rgba(176,141,87,0.08));
+      border: 1px solid rgba(176,141,87,0.25);
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .side-nav {
+      display: grid;
+      gap: 10px;
+    }
+
+    .side-link {
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.02);
+      border: 1px solid transparent;
+    }
+
+    .side-link.active,
+    .side-link:hover {
+      color: var(--text);
+      border-color: rgba(176,141,87,0.18);
+      background: rgba(176,141,87,0.08);
+    }
+
+    .main {
+      padding: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h2 {
+      margin: 0 0 5px;
+      font-size: 1.9rem;
+      letter-spacing: -0.03em;
+    }
+
+    .topbar p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, rgba(176,141,87,0.22), rgba(176,141,87,0.1));
+      border-color: rgba(176,141,87,0.28);
+      color: var(--text);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.03);
+      border-color: var(--line);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(239,68,68,0.12);
+      border-color: rgba(239,68,68,0.22);
+      color: #fecaca;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card,
+    .panel {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card {
+      padding: 22px;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .card::before,
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(176,141,87,0.07), transparent 30%, transparent 72%, rgba(255,255,255,0.02));
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .card-value {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-right {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input,
+    select {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #0b0f13;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(176,141,87,0.35);
+    }
+
+    .search-input {
+      min-width: 220px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1000px;
+      background: rgba(255,255,255,0.01);
+    }
+
+    th,
+    td {
+      padding: 16px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.02);
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: lowercase;
+    }
+
+    .confirmada {
+      background: rgba(34,197,94,0.15);
+      color: var(--green);
+    }
+
+    .pendiente {
+      background: rgba(250,204,21,0.15);
+      color: var(--yellow);
+    }
+
+    .cancelada {
+      background: rgba(239,68,68,0.15);
+      color: var(--red);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-delete {
+      color: #fca5a5;
+    }
+
+    .agenda-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .agenda-item {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .agenda-item strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .agenda-item span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+      padding: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .taken-hours {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .taken-hours span {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(239,68,68,0.12);
+      color: #fecaca;
+      font-size: 0.78rem;
+      border: 1px solid rgba(239,68,68,0.18);
+    }
+
+    footer {
+      padding: 40px 0 50px;
+      margin-top: 40px;
+      border-top: 1px solid rgba(176,141,87,0.12);
+      text-align: center;
+      background: linear-gradient(180deg, rgba(10,12,14,0.9), rgba(8,9,11,0.95));
+    }
+
+    .footer-inner {
+      width: min(1100px, calc(100% - 40px));
+      margin: auto;
+    }
+
+    .footer-brand {
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 1.05rem;
+      color: #f8fafc;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+
+    .footer-text {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+
+    .footer-small {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .footer-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: #b08d57;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 1200px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 880px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .main {
+        padding: 18px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .search-input {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">RF</div>
+        <div>
+          <h1>ReservaFlow</h1>
+          <p>Gestión de reservas</p>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <div class="side-link active">Dashboard</div>
+        <div class="side-link">Reservas</div>
+        <div class="side-link">Clientes</div>
+        <div class="side-link">Agenda</div>
+        <div class="side-link">Reportes</div>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h2>Panel de reservas</h2>
+          <p>Sistema de agendamiento para servicios con control de disponibilidad horaria</p>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn btn-secondary" onclick="cargarDemo()">Cargar demo</button>
+          <button class="btn btn-secondary" onclick="exportarCSV()">Exportar CSV</button>
+          <button class="btn btn-primary" onclick="abrirModalCrear()">Nueva reserva</button>
+        </div>
+      </div>
+
+      <section class="stats">
+        <div class="card">
+          <div class="card-label">Total reservas</div>
+          <div class="card-value" id="total">0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Confirmadas</div>
+          <div class="card-value" id="confirmadas">0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Pendientes</div>
+          <div class="card-value" id="pendientes">0</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Canceladas</div>
+          <div class="card-value" id="canceladas">0</div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <div class="panel">
+          <div class="toolbar">
+            <h3 class="panel-title">Reservas</h3>
+
+            <div class="toolbar-right">
+              <input id="busqueda" class="search-input" type="text" placeholder="Buscar por cliente..." />
+              <input id="filtroFecha" type="date" />
+
+              <select id="filtroServicio">
+                <option value="todos">Todos los servicios</option>
+                <option value="Corte">Corte</option>
+                <option value="Coloración">Coloración</option>
+                <option value="Barbería">Barbería</option>
+                <option value="Masaje">Masaje</option>
+                <option value="Consulta">Consulta</option>
+              </select>
+
+              <select id="filtroEstado">
+                <option value="todos">Todos los estados</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+
+              <button class="btn btn-danger" onclick="limpiarTodo()">Limpiar datos</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Hora</th>
+                  <th>Cliente</th>
+                  <th>Servicio</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">Agenda del día</h3>
+          <div class="agenda-list" id="agendaDia"></div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-inner">
+          <div class="footer-brand">Wayne Dev</div>
+          <div class="footer-text">Desarrollo de soluciones web con enfoque funcional y presencia premium</div>
+          <div class="footer-small">ReservaFlow · Sistema desarrollado como solución digital para gestión y automatización de reservas</div>
+          <a class="footer-link" href="https://andreswayne8.github.io/wayne-dev/#proyectos" target="_blank" rel="noopener noreferrer">
+            Ver más proyectos →
+          </a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Nueva reserva</h3>
+        <button class="close-btn" onclick="cerrarModal()">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <input id="cliente" placeholder="Nombre del cliente" />
+
+        <div class="form-row">
+          <input id="fecha" type="date" />
+          <select id="hora"></select>
+        </div>
+
+        <div class="form-row">
+          <select id="servicio">
+            <option value="">Selecciona servicio</option>
+            <option>Corte</option>
+            <option>Coloración</option>
+            <option>Barbería</option>
+            <option>Masaje</option>
+            <option>Consulta</option>
+          </select>
+
+          <select id="estado">
+            <option value="confirmada">Confirmada</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+
+        <div class="hint">Las horas ocupadas para la fecha elegida se bloquean automáticamente.</div>
+        <div class="taken-hours" id="horasTomadas"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarReserva()">Guardar reserva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let reservas = JSON.parse(localStorage.getItem("reservaflow_reservas")) || [];
+    let editandoId = null;
+
+    const tabla = document.getElementById("tabla");
+    const agendaDia = document.getElementById("agendaDia");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+
+    const horasDisponibles = [
+      "09:00", "10:00", "11:00", "12:00",
+      "13:00", "14:00", "15:00", "16:00",
+      "17:00", "18:00"
+    ];
+
+    function guardarStorage() {
+      localStorage.setItem("reservaflow_reservas", JSON.stringify(reservas));
+    }
+
+    function poblarHoras() {
+      const selectHora = document.getElementById("hora");
+      selectHora.innerHTML = `<option value="">Selecciona hora</option>`;
+
+      horasDisponibles.forEach(hora => {
+        selectHora.innerHTML += `<option value="${hora}">${hora}</option>`;
+      });
+    }
+
+    function limpiarFormulario() {
+      document.getElementById("cliente").value = "";
+      document.getElementById("fecha").value = new Date().toISOString().split("T")[0];
+      document.getElementById("servicio").value = "";
+      document.getElementById("estado").value = "confirmada";
+      editandoId = null;
+      poblarHoras();
+      actualizarHorasDisponibles();
+    }
+
+    function abrirModalCrear() {
+      limpiarFormulario();
+      modalTitle.textContent = "Nueva reserva";
+      modalBackdrop.classList.add("active");
+    }
+
+    function abrirModalEditar(id) {
+      const reserva = reservas.find(r => r.id === id);
+      if (!reserva) return;
+
+      editandoId = id;
+      modalTitle.textContent = "Editar reserva";
+
+      document.getElementById("cliente").value = reserva.cliente;
+      document.getElementById("fecha").value = reserva.fecha;
+      document.getElementById("servicio").value = reserva.servicio;
+      document.getElementById("estado").value = reserva.estado;
+
+      poblarHoras();
+      actualizarHorasDisponibles(reserva.hora);
+      document.getElementById("hora").value = reserva.hora;
+
+      modalBackdrop.classList.add("active");
+    }
+
+    function cerrarModal() {
+      modalBackdrop.classList.remove("active");
+      limpiarFormulario();
+    }
+
+    function actualizarHorasDisponibles(horaActual = "") {
+      const fecha = document.getElementById("fecha").value;
+      const selectHora = document.getElementById("hora");
+      const horasTomadasBox = document.getElementById("horasTomadas");
+
+      poblarHoras();
+
+      const tomadas = reservas
+        .filter(r => r.fecha === fecha && r.id !== editandoId && r.estado !== "cancelada")
+        .map(r => r.hora);
+
+      [...selectHora.options].forEach(option => {
+        if (option.value && tomadas.includes(option.value) && option.value !== horaActual) {
+          option.disabled = true;
+          option.textContent = `${option.value} (ocupada)`;
+        }
+      });
+
+      horasTomadasBox.innerHTML = "";
+
+      if (tomadas.length === 0) {
+        horasTomadasBox.innerHTML = `<span>Sin horas ocupadas</span>`;
+      } else {
+        tomadas.sort().forEach(hora => {
+          horasTomadasBox.innerHTML += `<span>${hora}</span>`;
+        });
+      }
+    }
+
+    function guardarReserva() {
+      const cliente = document.getElementById("cliente").value.trim();
+      const fecha = document.getElementById("fecha").value;
+      const hora = document.getElementById("hora").value;
+      const servicio = document.getElementById("servicio").value;
+      const estado = document.getElementById("estado").value;
+
+      if (!cliente || !fecha || !hora || !servicio) {
+        alert("Completa todos los campos.");
+        return;
+      }
+
+      const conflicto = reservas.find(r =>
+        r.fecha === fecha &&
+        r.hora === hora &&
+        r.id !== editandoId &&
+        r.estado !== "cancelada"
+      );
+
+      if (conflicto) {
+        alert("Esa hora ya está reservada para la fecha seleccionada.");
+        return;
+      }
+
+      if (editandoId) {
+        reservas = reservas.map(r =>
+          r.id === editandoId
+            ? { ...r, cliente, fecha, hora, servicio, estado }
+            : r
+        );
+      } else {
+        reservas.push({
+          id: Date.now(),
+          cliente,
+          fecha,
+          hora,
+          servicio,
+          estado
+        });
+      }
+
+      guardarStorage();
+      cerrarModal();
+      render();
+    }
+
+    function eliminarReserva(id) {
+      reservas = reservas.filter(r => r.id !== id);
+      guardarStorage();
+      render();
+    }
+
+    function cambiarEstado(id) {
+      const estados = ["confirmada", "pendiente", "cancelada"];
+
+      reservas = reservas.map(r => {
+        if (r.id === id) {
+          const idx = estados.indexOf(r.estado);
+          const nuevoEstado = estados[(idx + 1) % estados.length];
+          return { ...r, estado: nuevoEstado };
+        }
+
+        return r;
+      });
+
+      guardarStorage();
+      render();
+    }
+
+    function cargarDemo() {
+      reservas = [
+        { id: 1, cliente: "Camila Rojas", fecha: "2026-04-15", hora: "10:00", servicio: "Corte", estado: "confirmada" },
+        { id: 2, cliente: "Felipe Soto", fecha: "2026-04-15", hora: "11:00", servicio: "Barbería", estado: "pendiente" },
+        { id: 3, cliente: "Daniela Pérez", fecha: "2026-04-15", hora: "15:00", servicio: "Coloración", estado: "confirmada" },
+        { id: 4, cliente: "Javier Díaz", fecha: "2026-04-16", hora: "09:00", servicio: "Consulta", estado: "cancelada" }
+      ];
+
+      guardarStorage();
+      render();
+    }
+
+    function limpiarTodo() {
+      reservas = [];
+      guardarStorage();
+      render();
+    }
+
+    function exportarCSV() {
+      if (reservas.length === 0) {
+        alert("No hay reservas para exportar.");
+        return;
+      }
+
+      const encabezados = ["Fecha", "Hora", "Cliente", "Servicio", "Estado"];
+      const filas = reservas.map(r => [r.fecha, r.hora, r.cliente, r.servicio, r.estado]);
+
+      const csv = [encabezados, ...filas]
+        .map(fila => fila.map(valor => `"${String(valor).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "reservaflow-reservas.csv";
+      link.click();
+
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAgenda(fecha = "") {
+      const fechaObjetivo = fecha || new Date().toISOString().split("T")[0];
+
+      const delDia = reservas
+        .filter(r => r.fecha === fechaObjetivo)
+        .sort((a, b) => a.hora.localeCompare(b.hora));
+
+      agendaDia.innerHTML = "";
+
+      if (delDia.length === 0) {
+        agendaDia.innerHTML = `<div class="empty">No hay reservas para la fecha seleccionada.</div>`;
+        return;
+      }
+
+      delDia.forEach(r => {
+        agendaDia.innerHTML += `
+          <div class="agenda-item">
+            <strong>${r.hora} · ${r.cliente}</strong>
+            <span>${r.servicio} · ${r.estado}</span>
+          </div>
+        `;
+      });
+    }
+
+    function render() {
+      tabla.innerHTML = "";
+
+      const textoBusqueda = document.getElementById("busqueda").value.trim().toLowerCase();
+      const filtroFecha = document.getElementById("filtroFecha").value;
+      const filtroServicio = document.getElementById("filtroServicio").value;
+      const filtroEstado = document.getElementById("filtroEstado").value;
+
+      const filtradas = reservas.filter(r => {
+        const okBusqueda = r.cliente.toLowerCase().includes(textoBusqueda);
+        const okFecha = !filtroFecha || r.fecha === filtroFecha;
+        const okServicio = filtroServicio === "todos" || r.servicio === filtroServicio;
+        const okEstado = filtroEstado === "todos" || r.estado === filtroEstado;
+
+        return okBusqueda && okFecha && okServicio && okEstado;
+      });
+
+      if (filtradas.length === 0) {
+        tabla.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty">No hay reservas para mostrar.</td>
+          </tr>
+        `;
+      } else {
+        filtradas
+          .sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`))
+          .forEach(r => {
+            tabla.innerHTML += `
+              <tr>
+                <td>${r.fecha}</td>
+                <td>${r.hora}</td>
+                <td>${r.cliente}</td>
+                <td>${r.servicio}</td>
+                <td><span class="badge ${r.estado}">${r.estado}</span></td>
+                <td>
+                  <div class="actions">
+                    <button class="btn-mini" onclick="abrirModalEditar(${r.id})">Editar</button>
+                    <button class="btn-mini" onclick="cambiarEstado(${r.id})">Cambiar estado</button>
+                    <button class="btn-mini btn-delete" onclick="eliminarReserva(${r.id})">Eliminar</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          });
+      }
+
+      document.getElementById("total").innerText = reservas.length;
+      document.getElementById("confirmadas").innerText = reservas.filter(r => r.estado === "confirmada").length;
+      document.getElementById("pendientes").innerText = reservas.filter(r => r.estado === "pendiente").length;
+      document.getElementById("canceladas").innerText = reservas.filter(r => r.estado === "cancelada").length;
+
+      renderAgenda(filtroFecha);
+    }
+
+    document.getElementById("busqueda").addEventListener("input", render);
+    document.getElementById("filtroFecha").addEventListener("change", render);
+    document.getElementById("filtroServicio").addEventListener("change", render);
+    document.getElementById("filtroEstado").addEventListener("change", render);
+    document.getElementById("fecha").addEventListener("change", () => actualizarHorasDisponibles());
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") cerrarModal();
+    });
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) cerrarModal();
+    });
+
+    poblarHoras();
+    limpiarFormulario();
+    render();
+  </script>
+</body>
+</html>
